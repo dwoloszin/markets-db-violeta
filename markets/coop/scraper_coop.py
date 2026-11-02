@@ -126,6 +126,9 @@ def _offer(product: Dict[str, Any], sim: Dict[str, Any], store_id: str, label: s
 def scrape(db, zip_code: str, limit: Optional[int] = None) -> Dict[str, int]:
     session = make_session({"Referer": BASE_URL + "/", "Origin": BASE_URL})
     seller = resolve_store(session, db, zip_code)
+    if not db.begin_store(seller):
+        print(f"[coop] store {seller} already scraped in this run (another CEP maps to it) - skipping")
+        return {"upserted": 0, "skipped": 0, "with_barcode": 0, "duplicate_store": True}
     catalog = VtexCatalog(session, BASE_URL, delay=0.1, log_prefix="[coop] ")
     segments = catalog.segments(depth=3) or [(None, "all")]
     print(f"[coop] {len(segments)} segments, prices via simulation for seller {seller}")

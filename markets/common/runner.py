@@ -118,6 +118,8 @@ def run_cli(store_key: str, scrape: Callable, *, enrich: Optional[Callable] = No
                 print(f"[{store_key}] scrape zip={zip_code} done in {(time.time() - t_zip) / 60:.1f} min: {result}")
                 if result.get("upserted"):
                     saved_any = True
+                elif result.get("duplicate_store"):
+                    pass  # this CEP resolved to a store already scraped in this run
                 elif not args.limit:
                     print(f"[{store_key}] ERROR: no offers were saved for {zip_code} - failing the run so it is noticed")
                     ok = False
